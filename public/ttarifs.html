@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тарифы и оплата</title>
+  <style>
+    :root {
+      --bg: #09080f;
+      --card-bg: rgba(255, 255, 255, 0.035);
+      --card-border: rgba(168, 85, 247, 0.18);
+      --accent: #8b5cf6;
+      --accent-bright: #a855f7;
+      --accent-glow: rgba(139, 92, 246, 0.45);
+      --text: #ffffff;
+      --text-muted: #a1a1aa;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.15), transparent 60%), var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 40px 16px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .container { max-width: 1040px; margin: 0 auto; }
+
+    /* Анимации появления (reveal) */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.55); }
+      50% { box-shadow: 0 0 22px 6px rgba(168, 85, 247, 0.25); }
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.9) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .reveal { opacity: 0; animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .delay-1 { animation-delay: 0.08s; }
+    .delay-2 { animation-delay: 0.16s; }
+    .delay-3 { animation-delay: 0.24s; }
+    .delay-4 { animation-delay: 0.32s; }
+
+    /* Заголовки */
+    .section-title {
+      font-size: 34px; font-weight: 800; text-align: center; margin-bottom: 36px;
+      background: linear-gradient(135deg, #fff 30%, var(--accent-bright) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Стеклянные карточки с реактивной подсветкой за курсором */
+    .glass-reactive {
+      position: relative;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      backdrop-filter: blur(14px);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .glass-reactive::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        420px circle at var(--spot-x, 50%) var(--spot-y, 20%),
+        rgba(168, 85, 247, 0.16),
+        transparent 70%
+      );
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+    .glass-reactive:hover::before { opacity: 1; }
+    .glass-reactive:hover {
+      border-color: rgba(168, 85, 247, 0.55);
+      transform: translateY(-6px);
+      box-shadow: 0 16px 40px rgba(139, 92, 246, 0.16);
+    }
+
+    /* Сетка тарифов */
+    .pricing {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      max-width: 760px;
+      margin: 0 auto 48px;
+    }
+    .plan { padding: 32px 28px; display: flex; flex-direction: column; overflow: hidden; }
+    .plan--featured {
+      border-color: rgba(168, 85, 247, 0.65);
+      box-shadow: 0 12px 42px rgba(139, 92, 246, 0.2);
+    }
+    .plan__ribbon {
+      position: absolute; top: 18px; right: -32px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-bright));
+      color: #fff; font-size: 12px; font-weight: 800; padding: 4px 36px; transform: rotate(45deg);
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.5);
+    }
+    .plan__head { text-align: center; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .plan__head h3 { font-size: 24px; margin-bottom: 8px; }
+    .plan__price { font-size: 42px; font-weight: 800; color: var(--accent-bright); text-shadow: 0 0 24px rgba(168, 85, 247, 0.4); }
+    .plan__desc { font-size: 14px; color: var(--text-muted); margin-top: 6px; }
+    .plan ul { list-style: none; margin-bottom: 28px; flex-grow: 1; }
+    .plan li { padding: 8px 0 8px 26px; position: relative; color: #e5e7eb; font-size: 15px; transition: transform 0.2s; }
+    .plan li:hover { transform: translateX(4px); }
+    .plan li::before { content: "✦"; position: absolute; left: 0; color: var(--accent-bright); font-weight: bold; }
+
+    /* Кнопки с магнитным эффектом и пульсацией */
+    .btn {
+      display: inline-block; width: 100%; padding: 14px 20px; border: none; border-radius: 12px;
+      font-size: 16px; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s, background 0.2s;
+      transform: translate(var(--mag-x, 0px), var(--mag-y, 0px));
+    }
+    .btn--hot {
+      background: linear-gradient(135deg, var(--accent), var(--accent-bright));
+      color: #fff;
+    }
+    .btn--hot:hover { filter: brightness(1.12); }
+    .btn--pulse { animation: pulseGlow 2.4s infinite; }
+    .btn--secondary {
+      background: rgba(139, 92, 246, 0.14);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      color: #fff;
+    }
+    .btn--secondary:hover { background: rgba(139, 92, 246, 0.26); }
+
+    /* Этапы работы */
+    .process { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 32px; }
+    .process__item { padding: 20px; }
+    .process__num {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-bright));
+      color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; margin-bottom: 12px;
+      box-shadow: 0 0 16px var(--accent-glow);
+    }
+    .process__item h3 { font-size: 17px; margin-bottom: 6px; }
+    .process__item p { font-size: 14px; color: var(--text-muted); }
+
+    /* Инфо-блоки */
+    .info-stack { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    .info-box { padding: 24px; }
+    .info-box h2 { font-size: 20px; margin-bottom: 10px; }
+    .info-box p { font-size: 14px; color: var(--text-muted); }
+
+    /* Модальное окно выбора способа оплаты */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(5, 4, 10, 0.8); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: #12101d; border: 1px solid rgba(168, 85, 247, 0.35); border-radius: 22px;
+      max-width: 440px; width: 100%; padding: 28px; position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(139, 92, 246, 0.2);
+      animation: modalPop 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .modal-close {
+      position: absolute; top: 16px; right: 18px; background: none; border: none;
+      color: var(--text-muted); font-size: 26px; cursor: pointer; transition: color 0.2s, transform 0.2s;
+    }
+    .modal-close:hover { color: #fff; transform: rotate(90deg); }
+    .modal-head h2 { font-size: 22px; margin-bottom: 6px; }
+    .modal-head p { font-size: 14px; color: var(--text-muted); margin-bottom: 20px; }
+    .payment-method {
+      display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(168, 85, 247, 0.2);
+      color: #fff; text-decoration: none; margin-bottom: 12px; cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s, background 0.2s;
+    }
+    .payment-method:hover {
+      border-color: var(--accent-bright);
+      background: rgba(139, 92, 246, 0.14);
+      transform: translateX(4px);
+    }
+    .payment-method__icon {
+      width: 42px; height: 42px; border-radius: 10px; background: rgba(139, 92, 246, 0.2);
+      color: var(--accent-bright); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold;
+    }
+    .payment-method__copy { flex-grow: 1; }
+    .payment-method__copy strong { display: block; font-size: 16px; }
+    .payment-method__copy span { font-size: 13px; color: var(--text-muted); }
+
+    /* Экран оплаты рублями */
+    #checkoutScreen { display: none; }
+    .pay-title { padding: 24px; text-align: center; margin-bottom: 24px; }
+    .payment-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    @media (max-width: 768px) { .payment-layout { grid-template-columns: 1fr; } }
+    .summary, .checkout { padding: 28px; }
+    .summary h2, .checkout h2 { font-size: 22px; margin-bottom: 18px; }
+    .summary-item { display: flex; gap: 14px; margin-bottom: 16px; }
+    .summary-item__icon { font-size: 22px; }
+    .summary-item span { font-size: 13px; color: var(--text-muted); }
+
+    .price-box {
+      text-align: center; padding: 18px; margin: 18px 0;
+      background: rgba(139, 92, 246, 0.12);
+      border-color: rgba(168, 85, 247, 0.4);
+    }
+    .price-box .price { font-size: 38px; font-weight: 800; color: var(--accent-bright); margin: 4px 0; }
+    .card-demo { padding: 18px; margin-bottom: 16px; }
+    .card-number { display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: 700; letter-spacing: 1px; margin-bottom: 14px; }
+    .copy-btn {
+      background: rgba(139, 92, 246, 0.22); border: 1px solid rgba(168, 85, 247, 0.4);
+      color: #fff; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 15px; transition: 0.2s;
+    }
+    .copy-btn:hover { background: var(--accent); transform: scale(1.06); }
+    .meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-muted); }
+    .meta strong { display: block; color: #fff; font-size: 14px; }
+    .payment-note {
+      background: rgba(168, 85, 247, 0.1);
+      border-left: 3px solid var(--accent-bright);
+  </style>
+</head>
+<body>
+
+  <!-- ЭКРАН 1: ВЫБОР ТАРИФА -->
+  <div class="container" id="tariffsScreen">
+    <h2 class="section-title reveal">Выберите тариф</h2>
+
+    <div class="pricing">
+      <!-- Тариф 1: Навсегда -->
+      <article class="plan plan--featured glass-reactive reveal delay-1">
+        <div class="plan__ribbon">ХИТ</div>
+        <div class="plan__head">
+          <h3>∞ Навсегда</h3>
+          <div class="plan__price">799₽</div>
+          <div class="plan__desc">Пожизненный доступ без ограничений</div>
+        </div>
+        <ul>
+          <li>Пожизненный доступ к сервису</li>
+          <li>Полный функционал без ограничений</li>
+          <li>Персональный ключ активации</li>
+          <li>Бесплатные обновления навсегда</li>
+          <li>Доступ к закрытому чату и материалам</li>
+          <li>Приоритетная поддержка 24/7</li>
+        </ul>
+        <button class="btn btn--hot btn--pulse magnetic-btn" onclick="selectPlan('Навсегда', '799₽', 'Пожизненный доступ')">Выбрать тариф</button>
+      </article>
+
+      <!-- Тариф 2: На неделю -->
+      <article class="plan glass-reactive reveal delay-2">
+        <div class="plan__head">
+          <h3>Неделя</h3>
+          <div class="plan__price">599₽</div>
+          <div class="plan__desc">Оптимально для быстрого старта и теста</div>
+        </div>
+        <ul>
+          <li>Доступ на 7 дней</li>
+          <li>Полный базовый функционал</li>
+          <li>Персональный ключ активации</li>
+          <li>Актуальные обновления на срок тарифа</li>
+          <li>Стандартная поддержка 24/7</li>
+        </ul>
+        <button class="btn btn--hot magnetic-btn" onclick="selectPlan('Неделя', '599₽', 'Доступ на 7 дней')">Выбрать тариф</button>
+      </article>
+    </div>
+
+    <!-- Этапы -->
+    <div class="process">
+      <div class="process__item glass-reactive reveal delay-1">
+        <div class="process__num">1</div>
+        <h3>Выберите тариф</h3>
+        <p>Подберите подходящий срок доступа из доступных вариантов</p>
+      </div>
+      <div class="process__item glass-reactive reveal delay-2">
+        <div class="process__num">2</div>
+        <h3>Произведите оплату</h3>
+        <p>Оплатите выбранный тариф удобным для вас способом</p>
+      </div>
+      <div class="process__item glass-reactive reveal delay-3">
+        <div class="process__num">3</div>
+        <h3>Получите ключ</h3>
+        <p>Получите ключ активации в Telegram сразу после подтверждения</p>
+      </div>
+      <div class="process__item glass-reactive reveal delay-4">
+        <div class="process__num">4</div>
+        <h3>Начните работу</h3>
+        <p>Активируйте доступ и используйте все возможности сервиса</p>
+      </div>
+    </div>
+
+    <!-- Инфо-блоки -->
+    <div class="info-stack">
+      <div class="info-box glass-reactive reveal delay-2">
+        <h2>🛡 Безопасность и гарантии</h2>
+        <p>Мы уделяем особое внимание защите данных пользователей. Информация не передаётся третьим лицам, а доступ предоставляется строго на оплаченный срок с гарантией работоспособности.</p>
+      </div>
+      <div class="info-box glass-reactive reveal delay-3">
+        <h2>🎧 Поддержка 24/7</h2>
+        <p>Наша команда поддержки работает круглосуточно без выходных. Если возникнут вопросы по активации или настройке, напишите нам в Telegram — ответим за пару минут.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ВЫБОР СПОСОБА ОПЛАТЫ -->
+  <div class="modal-overlay" id="paymentMethodModal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <div class="modal-head">
+        <h2>Выберите способ оплаты</h2>
+        <p>Тариф: <strong id="modalPlanName" style="color: var(--accent-bright);"></strong></p>
+      </div>
+
+      <div class="payment-method" onclick="openRubCheckout()">
+        <span class="payment-method__icon">₽</span>
+        <span class="payment-method__copy">
+          <strong>Рубли (₽)</strong>
+          <span>Перейти к экрану оплаты в рублях</span>
+        </span>
+        <span>›</span>
+      </div>
+
+      <a class="payment-method" href="https://t.me" target="_blank">
+        <span class="payment-method__icon">⋯</span>
+        <span class="payment-method__copy">
+          <strong>Другой способ</strong>
+          <span>Оплата через менеджера в Telegram</span>
+        </span>
+        <span>›</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 2: ОПЛАТА РУБЛЯМИ -->
+  <section class="section" id="checkoutScreen">
+    <div class="container">
+      <div class="pay-title glass-reactive reveal">
+        <h1>Оплата рублями (₽)</h1>
+        <p style="color: var(--text-muted);">Проверьте выбранный тариф и следуйте инструкциям</p>
+      </div>
+
+      <div class="payment-layout">
+        <aside class="summary glass-reactive reveal delay-1">
+          <h2>При оплате вы получите:</h2>
+          <div class="summary-item">
+            <div class="summary-item__icon">🛡</div>
+            <div><b>Доступ к сервису</b><br><span>Полнофункциональная версия продукта, работающая стабильно и безопасно</span></div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-item__icon">🔗</div>
+            <div><b>Личный кабинет и ключ</b><br><span>Мгновенная активация и управление настройками в один клик</span></div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-item__icon">◉</div>
+            <div><b>Регулярные обновления</b><br><span>Доступ ко всем новым функциям и улучшениям без доплат</span></div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-item__icon">🎧</div>
+            <div><b>Поддержка 24/7</b><br><span>Наша команда поддержки всегда готова помочь вам в Telegram</span></div>
+          </div>
+        </aside>
+
+        <section class="checkout glass-reactive reveal delay-2">
+          <h2 style="text-align: center;">♛ <span id="selectedPlan">Навсегда</span></h2>
+          <p id="selectedPlanSub" style="text-align: center; color: #aaa; font-size: 14px; margin-top: -10px;">
+            Полный функционал + обновления и чат с сообществом
+          </p>
+
+          <div class="price-box glass-reactive">
+            <div style="font-size: 13px; color: var(--text-muted);">Стоимость</div>
+            <div class="price" id="selectedPrice">799₽</div>
+            <div id="selectedDuration" style="font-size: 14px;">Пожизненный доступ</div>
+          </div>
+
+          <div class="card-demo glass-reactive">
+            <div class="card-number">
+              <span id="demoCardNumber">5599 0021 2178 0391</span>
+              <button class="copy-btn" id="copyDemoCard" type="button" title="Скопировать">⧉</button>
+            </div>
+            <div class="meta">
+              <div><strong>Получатель</strong>INFXTEAM</div>
+              <div><strong>Банк</strong>YМани</div>
+            </div>
+          </div>і
+
+          <div class="payment-note">
+            <b>После оплаты:</b> Напишите администратору в Telegram и предоставьте скриншот платежа. Вы получите активационный ключ в течение 5 минут.<br>
+            <b>Важно:</b> Переводите строго без комментария. С комментарием оплата засчитана не будет.
+          </div>
+
+          <div style="text-align: center; margin-top: 22px; display: flex; flex-direction: column; gap: 10px;">
+            <a href="https://t.me/INFXTEAM_inc" target="_blank" class="btn btn--hot btn--pulse magnetic-btn">
+              Написать админу
+            </a>
+            <button type="button" class="btn btn--secondary magnetic-btn" onclick="backToPaymentMethod()">
+              Вернуться к выбору способа оплаты
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    let currentPlan = {
+      name: 'Навсегда',
+      price: '799₽',
+      duration: 'Пожизненный доступ',
+      sub: 'Полный функционал + обновления и чат с сообществом'
+    };
+
+    function selectPlan(name, price, duration) {
+      const subText = name === 'Навсегда'
+        ? 'Полный функционал + обновления и чат с сообществом'
+        : 'Полный базовый функционал на 7 дней';
+
+      currentPlan = { name, price, duration, sub: subText };
+      document.getElementById('modalPlanName').textContent = `${name} (${price})`;
+      document.getElementById('paymentMethodModal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('paymentMethodModal').classList.remove('open');
+    }
+
+    function openRubCheckout() {
+      closeModal();
+      document.getElementById('selectedPlan').textContent = currentPlan.name;
+      document.getElementById('selectedPlanSub').textContent = currentPlan.sub;
+      document.getElementById('selectedPrice').textContent = currentPlan.price;
+      document.getElementById('selectedDuration').textContent = currentPlan.duration;
+
+      document.getElementById('tariffsScreen').style.display = 'none';
+      const checkout = document.getElementById('checkoutScreen');
+      checkout.style.display = 'block';
+
+      checkout.querySelectorAll('.reveal').forEach(el => {
+        el.style.animation = 'none';
+        el.offsetHeight;
+        el.style.animation = '';
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function backToPaymentMethod() {
+      document.getElementById('checkoutScreen').style.display = 'none';
+      document.getElementById('tariffsScreen').style.display = 'block';
+      document.getElementById('paymentMethodModal').classList.add('open');
+    }
+
+    document.getElementById('copyDemoCard').addEventListener('click', function () {
+      const rawCard = document.getElementById('demoCardNumber').textContent.replace(/\s+/g, '');
+      navigator.clipboard.writeText(rawCard);
+      const btn = this;
+      btn.textContent = '✓';
+      setTimeout(() => btn.textContent = '⧉', 1800);
+    });
+
+    document.querySelectorAll('.glass-reactive').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--spot-x', `${e.clientX - rect.left}px`);
+        card.style.setProperty('--spot-y', `${e.clientY - rect.top}px`);
+      });
+    });
+
+    document.querySelectorAll('.magnetic-btn').forEach(btn => {
+      btn.addEventListener('mousemove', e => {
+        const rect = btn.getBoundingClientRect();
+        const x = (e.clientX - rect.left - rect.width / 2) * 0.08;
+        const y = (e.clientY - rect.top - rect.height / 2) * 0.14;
+        btn.style.setProperty('--mag-x', `${x}px`);
+        btn.style.setProperty('--mag-y', `${y}px`);
+      });
+      btn.addEventListener('mouseleave', () => {
+        btn.style.setProperty('--mag-x', '0px');
+        btn.style.setProperty('--mag-y', '0px');
+      });
+    });
+  </script>
+</body>
+</html>
