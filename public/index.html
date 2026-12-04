@@ -1,0 +1,278 @@
+<html lang="ru"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#09090d">
+  <meta name="description" content="Практический видео-гайд по созданию визуальных донатов.">
+  <title>VIOLET — Визуальные донаты</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css?v=3">
+  <link rel="stylesheet" href="https://plyr.io">
+  <style>
+   .photo-slider-aside {
+  position: relative;
+  width: 340px;
+  height: 507px;
+  max-width: 100%;
+  padding: 0 !important;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #121218;
+  flex-shrink: 0;
+  margin: 0 auto;
+}
+
+.slider-viewport {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.slider-viewport .slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.slider-viewport .slide.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.slider-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(9, 9, 13, 0.65);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+
+.slider-btn:hover {
+  background: #8b5cf6;
+}
+
+.slider-btn.prev { left: 12px; }
+.slider-btn.next { right: 12px; }
+
+.slider-dots {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  z-index: 3;
+}
+
+.slider-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.slider-dots span.active {
+  background: #8b5cf6;
+  width: 18px;
+  border-radius: 4px;
+}
+ :root {
+      --plyr-color-main: #8b5cf6;
+      --plyr-video-background: #09090b;
+    }
+    .plyr {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+    }
+    /* Убираем наложение текста в окне блокировки видео */
+    .video-frame.locked .video-placeholder {
+      display: none !important;
+    }
+    /* Стили для твоих скриншотов в карточках */
+    .result-art {
+      background-size: cover !important;
+      background-position: center !important;
+      background-repeat: no-repeat !important;
+    }
+    .result-art::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(9, 9, 13, 0.85) 0%, rgba(9, 9, 13, 0.2) 60%, transparent 100%);
+      pointer-events: none;
+    }
+    .result-watermark, .art-caption {
+      position: relative;
+      z-index: 2;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark"></span><span>Visual Donate<span class="brand-dot">.</span></span></a>
+    <nav class="nav"><a href="#course">Обучение</a><a href="#results">Результаты</a><a href="#reviews">Отзывы</a></nav>
+    <div class="top-actions"><button class="login-link" id="openLogin">Личный кабинет</button><a class="button button-small" href="#access">Купить за 799 ₽ <span>↗</span></a></div>
+    <button class="menu-toggle" id="menuToggle" aria-label="Открыть меню">☰</button>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <h1>Создавай визуальные<br><span class="gradient-text">донаты.</span> На сайте<br>Standoff2</h1>
+        <p class="hero-lead">Пошаговый видео-гайд, инструменты и реальные примеры работ — в одном закрытом пространстве.</p>
+        <div class="hero-buttons"><a class="button" href="#access">Открыть доступ <span>↗</span></a><a class="button button-ghost" href="#course"><span class="play-mini">▶</span> Посмотреть программу</a></div>
+        <div class="hero-proof"></div>
+      </div>
+      <div class="hero-visual">
+        <div class="visual-orbit orbit-a"></div><div class="visual-orbit orbit-b"></div>
+        <div class="preview-card" style="padding: 0; overflow: hidden;">
+  <div class="preview-art" style="background-image: url('/ebat666.png'); background-size: cover; background-position: center; background-repeat: no-repeat; width: 100%; height: 300px; display: block;"></div>
+  <div class="preview-bottom" style="padding: 16px;"><div></div><span class="round-arrow">↗</span></div>
+</div>
+
+
+
+        <div class="float-tag tag-top"><span>✦</span> Уроки по шагам</div>
+        <div class="float-tag tag-bottom"><span class="tag-check">✓</span> Доступ к материалам</div>
+      </div>
+    </section>
+
+    <section class="stats wrap">
+      <div><b>01</b><span>Понятный видео-гайд</span></div><div><b>02</b><span>Примеры готовых работ</span></div><div><b>03</b><span>Материалы в одном месте</span></div><div><b>04</b><span>Доступ после покупки</span></div>
+    </section>
+
+    <section class="section wrap" id="course">
+      <div class="section-heading"><div><div class="eyebrow">ОБУЧЕНИЕ</div><h2>Демонстрация работы сайта<br></h2></div></div>
+      <div class="lesson-layout">
+        <div class="video-shell">
+          <div class="video-frame" id="videoFrame">
+  <iframe id="courseVideo" src="guide8876.mp4" title="Главный видео-гайд" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen="">
+  </iframe>
+</div>
+
+          <div class="video-meta"><div><span class="lesson-label">ОСНОВНОЙ УРОК</span><h3>Как создавать визуальные донаты</h3><p>Полный разбор процесса от начала до результата</p></div></div>
+        </div>
+        <aside class="lesson-aside photo-slider-aside">
+  <div class="slider-viewport" id="photoSlider">
+    <img src="card) (3).png" alt="Пример 1" class="slide active">
+    <img src="card4.png" alt="Пример 2" class="slide">
+    <img src="card5.png" alt="Пример 3" class="slide">
+  </div>
+  
+  <button class="slider-btn prev" id="prevSlide" aria-label="Назад">‹</button>
+  <button class="slider-btn next" id="nextSlide" aria-label="Вперед">›</button>
+  
+  <div class="slider-dots" id="sliderDots"></div>
+</aside>
+
+      </div>
+    </section>
+
+    <section class="section results-section" id="results"><div class="wrap">
+      <div class="section-heading"><div><h2>Результаты<br></h2></div></div>
+      <div class="result-grid">
+        <article class="result-card result-large">
+          <div class="result-art art-one" style="background-image: url('/card) (1).png');">
+            
+            <span class="art-caption">VISUAL<br>EXPERIENCE</span> 
+          </div>
+          <div class="result-info"><div><small>ПРИМЕР РАБОТЫ 01</small><h3>Визуальная сцена</h3></div><span>↗</span></div>
+        </article>
+        <article class="result-card">
+          <div class="result-art art-two" style="background-image: url('/card) (2).png');">
+            <span class="result-watermark">V / 02</span>
+            <span class="art-caption">MOTION<br>DESIGN</span>
+          </div>
+          <div class="result-info"><div><small>ПРИМЕР РАБОТЫ 02</small><h3>Анимация и эффекты</h3></div><span>↗</span></div>
+        </article>
+        <article class="result-card">
+          <div class="result-art art-three" style="background-image: url('/card) (3).png');">
+            <span class="result-watermark">V / 03</span>
+            <span class="art-caption">DONATION<br>ALERT</span>
+          </div>
+          <div class="result-info"><div><small>ПРИМЕР РАБОТЫ 03</small><h3>Экран доната</h3></div><span>↗</span></div>
+        </article>
+      </div>
+    </div></section>
+
+    <section class="section wrap" id="reviews"><div class="section-heading"><div><div class="eyebrow">ОТЗЫВЫ</div><h2>Что говорят<br><span class="muted">участники.</span></h2></div><p>Добавь сюда отзывы реальных покупателей — текст, скриншоты или короткие видео. Мы не публикуем выдуманные отзывы.</p></div>
+      <div class="review-grid"><div class="review-card"><div class="review-stars">★★★★★</div><p>Заебись работает я в тт хуярю))))</p><div class="review-person"><div class="review-avatar">K</div><div><b>Клевер</b><small>@TOF333</small></div></div></div><div class="review-card"><div class="review-stars">★★★★★</div><p>Норм но убрать лимиты на донат) если понял про что я </p><div class="review-person"><div class="review-avatar">D</div><div><b>Добряк</b><small>@user23943</small></div></div></div><div class="review-card review-cta"><div class="review-quote">“</div><h3>Твой отзыв<br>может быть здесь.</h3><a href="https://t.me/YOUR_USERNAME" id="reviewTelegram" class="text-link">Написать в Telegram ↗</a></div></div>
+    </section>
+
+    <section class="access-section wrap" id="access"><div class="access-card"><div class="access-glow"></div><h2>Готов перейти<br>от идеи к <span class="gradient-text">результату?</span></h2><p>Совершай фейк донаты на сайте Standoff2 зарабатывая в TikTok</p><div class="access-actions"><a class="button" href="https://t.me/YOUR_USERNAME" id="buyButton" target="_blank" rel="noopener noreferrer" aria-label="Оформить доступ за 799 ₽ в Telegram">Купить за 799 ₽ <span>↗</span></a></div><small>Стоимость доступа — 799 ₽. Для оформления покупки напиши нам в Telegram.</small></div></section>
+  </main>
+
+  <footer class="footer wrap"><a class="brand" href="#"><span class="brand-mark">V</span><span>Visual Donate<span class="brand-dot">.</span></span></a><span>© 2026 Visual Donate. Все права защищены.</span></footer>
+
+  <div class="modal-backdrop" id="loginModal" aria-hidden="true"><div class="modal"><button class="modal-close" id="closeLogin" aria-label="Закрыть">×</button><div class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</div><h2>С возвращением.</h2><p>Введи email и персональный код, который получишь после подтверждения оплаты в Telegram.</p><form id="loginForm"><input type="email" id="emailInput" placeholder="EMAIL" required=""><input type="text" id="codeInput" placeholder="КОД ДОСТУПА" required=""><button type="submit" class="button">Войти в кабинет <span>↗</span></button><div id="formMessage"></div></form><small>На текущем этапе работает демонстрационный вход. Для настоящей защиты видео проверка кода должна выполняться на сервере.</small></div></div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://plyr.io"></script>
+  <script src="./script.js"></script><script>
+  (function() {
+    const slides = document.querySelectorAll('#photoSlider .slide');
+    const dotsContainer = document.getElementById('sliderDots');
+    const prevBtn = document.getElementById('prevSlide');
+    const nextBtn = document.getElementById('nextSlide');
+    if (!slides.length) return;
+
+    let current = 0;
+
+    slides.forEach((_, i) => {
+      const dot = document.createElement('span');
+      if (i === 0) dot.classList.add('active');
+      dot.addEventListener('click', () => goToSlide(i));
+      dotsContainer.appendChild(dot);
+    });
+
+    const dots = dotsContainer.querySelectorAll('span');
+
+    function goToSlide(index) {
+      slides[current].classList.remove('active');
+      dots[current].classList.remove('active');
+      current = (index + slides.length) % slides.length;
+      slides[current].classList.add('active');
+      dots[current].classList.add('active');
+    }
+
+    prevBtn.addEventListener('click', () => goToSlide(current - 1));
+    nextBtn.addEventListener('click', () => goToSlide(current + 1));
+
+    // Поддержка свайпов на телефоне
+    let startX = 0;
+    const viewport = document.getElementById('photoSlider');
+    viewport.addEventListener('touchstart', e => startX = e.touches[0].clientX, {passive: true});
+    viewport.addEventListener('touchend', e => {
+      const diff = startX - e.changedTouches[0].clientX;
+      if (Math.abs(diff) > 40) goToSlide(diff > 0 ? current + 1 : current - 1);
+    }, {passive: true});
+  })();
+</script>
+
+
+
+</body></html>
